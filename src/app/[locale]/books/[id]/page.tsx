@@ -120,12 +120,20 @@ export default async function BookPage({ params }: { params: Params }) {
       {book.pdf && (
         <section id="reader" className="container-page scroll-mt-24 pb-16" aria-label={t.booksPage.readOnline}>
           <PdfReader
-            pdf={book.pdf}
+            bookId={book.id}
             toc={book.toc}
             offset={book.tocOffset}
             title={title}
             tocLang={book.language}
-            labels={{ contents: t.booksPage.contents, openPdf: t.booksPage.openPdf, page: t.booksPage.page }}
+            labels={{
+              contents: t.booksPage.contents,
+              page: t.booksPage.page,
+              loading: t.common.loading,
+              protectedNote: t.booksPage.protectedNote,
+              tooMany: t.booksPage.tooMany,
+              readerError: t.booksPage.readerError,
+              paused: t.booksPage.paused,
+            }}
           />
         </section>
       )}

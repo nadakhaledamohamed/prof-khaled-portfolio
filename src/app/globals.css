@@ -322,3 +322,23 @@ html[lang="ar"] {
     clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0));
   }
 }
+
+/* Protected books: never print, never selectable. */
+.protected-reader {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.protected-print-note {
+  display: none;
+}
+@media print {
+  .protected-reader {
+    display: none !important;
+  }
+  .protected-print-note {
+    display: block;
+    padding: 2rem;
+    font-size: 1.25rem;
+  }
+}

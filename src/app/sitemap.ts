@@ -13,7 +13,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/", priority: 1 },
     ...Object.values(pagePaths).map((p) => ({ path: `/${p}`, priority: 0.8 })),
     ...data.books.map((b) => ({ path: `/books/${b.id}`, priority: 0.7 })),
-    ...data.books.filter((b) => b.ebook).map((b) => ({ path: `/books/${b.id}/read`, priority: 0.6 })),
     ...data.articles.map((a) => ({ path: `/articles/${a.id}`, priority: 0.7 })),
     ...data.publications.filter((p) => p.abstractAr).map((p) => ({ path: `/publications/${p.id}`, priority: 0.6 })),
   ];

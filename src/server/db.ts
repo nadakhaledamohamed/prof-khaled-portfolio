@@ -52,6 +52,12 @@ export function ensureSchema(): Promise<void> {
             is_read boolean NOT NULL DEFAULT false,
             created_at timestamptz NOT NULL DEFAULT now()
           )`,
+        q`CREATE TABLE IF NOT EXISTS web_reader_hits (
+            key text NOT NULL,
+            bucket bigint NOT NULL,
+            hits int NOT NULL DEFAULT 0,
+            PRIMARY KEY (key, bucket)
+          )`,
         q`CREATE TABLE IF NOT EXISTS admin_users (
             id serial PRIMARY KEY,
             username text NOT NULL UNIQUE,
