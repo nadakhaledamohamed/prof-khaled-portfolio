@@ -601,6 +601,7 @@ export const en: Dictionary = {
     tooMany: "Too many pages were requested in a short time. Please wait a few minutes and reload.",
     readerError: "This book could not be loaded. Please reload the page.",
     paused: "Reading is paused while this window is not in focus.",
+    retry: "Tap to retry",
   },
   publicationsPage: {
     kinds: { all: "All", paper: "Research papers", study: "Studies & reports" },
