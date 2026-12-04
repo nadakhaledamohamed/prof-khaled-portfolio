@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { bookFileRef } from "@/server/reader/source";
 import { PRIVATE_HEADERS, READER_COOKIE, allow, clientIp, isTrustedFetch, readSession, startSession } from "@/server/reader/guard";
-import { pageCount } from "@/server/reader/render";
+import { pageInfo } from "@/server/reader/render";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,8 +21,8 @@ export async function POST(request: Request, { params }: Ctx) {
     if (!(await allow({ vid: session.vid, book: id }, clientIp(request), 1))) {
       return NextResponse.json({ error: "Too many requests." }, { status: 429, headers: { ...PRIVATE_HEADERS, "Retry-After": "300" } });
     }
-    const pages = await pageCount(ref);
-    const res = NextResponse.json({ pages }, { headers: PRIVATE_HEADERS });
+    const info = await pageInfo(ref);
+    const res = NextResponse.json(info, { headers: PRIVATE_HEADERS });
     res.cookies.set(READER_COOKIE, session.token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",

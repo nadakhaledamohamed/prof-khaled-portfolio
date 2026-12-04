@@ -129,6 +129,7 @@ export default async function BookPage({ params }: { params: Params }) {
               contents: t.booksPage.contents,
               page: t.booksPage.page,
               loading: t.common.loading,
+              retry: t.booksPage.retry,
               protectedNote: t.booksPage.protectedNote,
               tooMany: t.booksPage.tooMany,
               readerError: t.booksPage.readerError,

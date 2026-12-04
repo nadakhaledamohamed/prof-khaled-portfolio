@@ -306,6 +306,7 @@ export interface Dictionary {
     tooMany: string;
     readerError: string;
     paused: string;
+    retry: string;
   };
   publicationsPage: {
     kinds: { all: string; paper: string; study: string };

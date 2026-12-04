@@ -34,6 +34,18 @@ export async function pageCount(ref: string) {
   return (await open(ref)).pages;
 }
 
+/** Page count and the height/width ratio of the first page (used to size placeholders). */
+export async function pageInfo(ref: string) {
+  const { doc, pages } = await open(ref);
+  const probe = doc.loadPage(Math.min(pages, Math.max(1, Math.floor(pages / 2))) - 1);
+  try {
+    const [x0, y0, x1, y1] = probe.getBounds();
+    return { pages, ratio: Math.round(((y1 - y0) / Math.max(1, x1 - x0)) * 1000) / 1000 };
+  } finally {
+    probe.destroy();
+  }
+}
+
 /** Renders one page to a JPEG with the visitor's watermark baked into the pixels. */
 export async function renderPage(ref: string, pageNumber: number, label: string): Promise<Buffer | null> {
   const { doc, pages } = await open(ref);

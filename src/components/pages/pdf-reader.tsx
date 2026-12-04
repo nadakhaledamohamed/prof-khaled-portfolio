@@ -29,7 +29,7 @@ type Status = "loading" | "ready" | "busy" | "error";
 const MAX_PARALLEL = 3;
 
 /** Opens a reading session and returns the page count. Throws "busy" when rate limited. */
-async function openSession(bookId: string): Promise<number> {
+async function openSession(bookId: string): Promise<{ pages: number; ratio: number }> {
   const res = await fetch(`/api/books/${encodeURIComponent(bookId)}/open`, {
     method: "POST",
     headers: READER_HEADERS,
@@ -38,7 +38,7 @@ async function openSession(bookId: string): Promise<number> {
   });
   if (res.status === 429) throw new Error("busy");
   if (!res.ok) throw new Error("error");
-  return ((await res.json()) as { pages: number }).pages;
+  return (await res.json()) as { pages: number; ratio: number };
 }
 
 /**
@@ -61,28 +61,30 @@ export function PdfReader({
   title: string;
   /** Language of the table of contents (Arabic books list it right-to-left). */
   tocLang?: "ar" | "en";
-  labels: { contents: string; page: string; loading: string; protectedNote: string; tooMany: string; readerError: string; paused: string };
+  labels: { contents: string; page: string; loading: string; retry: string; protectedNote: string; tooMany: string; readerError: string; paused: string };
 }) {
   const entries = React.useMemo(() => parseToc(toc), [toc]);
   const [page, setPage] = React.useState(1);
   const [showToc, setShowToc] = React.useState(false);
   const [status, setStatus] = React.useState<Status>("loading");
   const [pages, setPages] = React.useState(0);
+  const [ratio, setRatio] = React.useState(1.414);
   const rootRef = React.useRef<HTMLDivElement>(null);
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const paused = useReaderProtection(rootRef);
 
   // Request queue shared by all pages: a few at a time, one session renewal on expiry.
-  const queue = React.useRef({ active: 0, waiting: [] as (() => void)[], renewing: null as Promise<number> | null, stopped: false });
+  const queue = React.useRef({ active: 0, waiting: [] as (() => void)[], renewing: null as Promise<unknown> | null, stopped: false });
 
   React.useEffect(() => {
     let cancelled = false;
     const q = queue.current;
     q.stopped = false;
     openSession(bookId)
-      .then((n) => {
+      .then((info) => {
         if (cancelled) return;
-        setPages(n);
+        setPages(info.pages);
+        if (info.ratio > 0.3 && info.ratio < 4) setRatio(info.ratio);
         setStatus("ready");
       })
       .catch((e: Error) => !cancelled && setStatus(e.message === "busy" ? "busy" : "error"));
@@ -130,12 +132,27 @@ export function PdfReader({
     [bookId],
   );
 
+  /** Scrolls the reader (not the whole page) so a PDF page sits at the top. */
+  const scrollToPage = React.useCallback((target: number) => {
+    const box = scrollRef.current;
+    const el = box?.querySelector<HTMLElement>(`[data-page="${target}"]`);
+    if (!box || !el) return;
+    box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - 12;
+  }, []);
+
   const goTo = (printed: number) => {
-    const target = Math.min(Math.max(1, printed + offset), pages || 1);
     setPage(printed);
     setShowToc(false);
-    scrollRef.current?.querySelector(`[data-page="${target}"]`)?.scrollIntoView({ block: "start" });
+    scrollToPage(Math.min(Math.max(1, printed + offset), pages || 1));
   };
+
+  // Open at the first chapter instead of the blank front pages.
+  const first = entries[0]?.page;
+  React.useEffect(() => {
+    if (status !== "ready" || !first) return;
+    scrollToPage(Math.min(Math.max(1, first + offset), pages));
+    setPage(first);
+  }, [status, first, offset, pages, scrollToPage]);
 
   return (
     <div ref={rootRef} className="protected-reader glass overflow-hidden rounded-3xl">
@@ -199,7 +216,7 @@ export function PdfReader({
           {status === "ready" && (
             <div className={cn("mx-auto grid max-w-3xl gap-4 transition-[filter] duration-150", paused && "pointer-events-none blur-2xl")}>
               {Array.from({ length: pages }, (_, i) => (
-                <PageCanvas key={i} n={i + 1} fetchPage={fetchPage} root={scrollRef} />
+                <PageCanvas key={i} n={i + 1} ratio={ratio} fetchPage={fetchPage} root={scrollRef} retry={labels.retry} />
               ))}
             </div>
           )}
@@ -216,16 +233,22 @@ export function PdfReader({
 /** One page: loaded when it nears the viewport, cleared again when it is far away. */
 function PageCanvas({
   n,
+  ratio: initialRatio,
   fetchPage,
   root,
+  retry,
 }: {
   n: number;
+  ratio: number;
+  retry: string;
   fetchPage: (n: number, signal: AbortSignal) => Promise<ImageBitmap | null>;
   root: React.RefObject<HTMLDivElement | null>;
 }) {
   const holder = React.useRef<HTMLDivElement>(null);
   const canvas = React.useRef<HTMLCanvasElement>(null);
-  const [ratio, setRatio] = React.useState(1.414);
+  const [ratio, setRatio] = React.useState(initialRatio);
+  const [phase, setPhase] = React.useState<"idle" | "loading" | "done" | "failed">("idle");
+  const [attempt, setAttempt] = React.useState(0);
   const state = React.useRef<{ loaded: boolean; controller: AbortController | null }>({ loaded: false, controller: null });
 
   React.useEffect(() => {
@@ -237,11 +260,17 @@ function PageCanvas({
       if (s.loaded || s.controller) return;
       const controller = new AbortController();
       s.controller = controller;
+      setPhase("loading");
       const bitmap = await fetchPage(n, controller.signal);
       s.controller = null;
       const c = canvas.current;
-      if (!bitmap || !c || controller.signal.aborted) {
+      if (controller.signal.aborted) {
         bitmap?.close();
+        return;
+      }
+      if (!bitmap || !c) {
+        bitmap?.close();
+        setPhase("failed");
         return;
       }
       c.width = bitmap.width;
@@ -250,6 +279,7 @@ function PageCanvas({
       setRatio(bitmap.height / bitmap.width);
       bitmap.close();
       s.loaded = true;
+      setPhase("done");
     };
     const unload = () => {
       s.controller?.abort();
@@ -259,6 +289,7 @@ function PageCanvas({
         c.width = 1;
         c.height = 1;
         s.loaded = false;
+        setPhase("idle");
       }
     };
 
@@ -271,11 +302,28 @@ function PageCanvas({
       far.disconnect();
       unload();
     };
-  }, [n, fetchPage, root]);
+  }, [n, fetchPage, root, attempt]);
 
   return (
     <div ref={holder} data-page={n} className="relative w-full overflow-hidden rounded-lg bg-white shadow-sm" style={{ aspectRatio: `1 / ${ratio}` }}>
       <canvas ref={canvas} className="absolute inset-0 size-full" role="img" aria-label={`${n}`} />
+      {phase === "loading" && (
+        <span className="absolute inset-0 grid place-items-center text-muted-foreground" role="status">
+          <LoaderCircle className="size-6 animate-spin" aria-hidden />
+        </span>
+      )}
+      {phase === "failed" && (
+        <button
+          type="button"
+          onClick={() => {
+            setPhase("idle");
+            setAttempt((v) => v + 1);
+          }}
+          className="absolute inset-0 grid place-items-center text-sm text-muted-foreground"
+        >
+          {retry} ↻
+        </button>
+      )}
     </div>
   );
 }
