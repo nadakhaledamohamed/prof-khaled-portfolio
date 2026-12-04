@@ -129,3 +129,9 @@ export const PRIVATE_HEADERS = {
   "Cross-Origin-Resource-Policy": "same-origin",
   "Content-Disposition": "inline",
 } as const;
+
+/** Generic per-key quota in the same 5-minute window (used by the assistant API). Fails closed. */
+export async function rateLimit(key: string, limit: number): Promise<boolean> {
+  const bucket = Math.floor(Date.now() / 1000 / WINDOW_SECONDS);
+  return (await bump(key, bucket)) <= limit;
+}

@@ -1,3 +1,4 @@
+import { Assistant } from "@/components/assistant/assistant";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Background } from "@/components/effects/background";
@@ -138,6 +139,7 @@ export default async function LocaleLayout({
             t={{ footer: t.footer, profile: t.profile, common: t.common, menu: t.menu, contactLinks: t.contact.links }}
             socialLinks={socialLinks}
           />
+          <Assistant locale={locale} />
           <BackToTop label={t.common.backToTop} />
         </Providers>
       </body>
