@@ -228,6 +228,7 @@ export interface Dictionary {
     translation: string;
     /** Short first-person statement shown beside the book collage. */
     bio: string;
+    collageAlt: string;
     archiveTitle: string;
     archive: { books: string; research: string; citations: string; hIndex: string };
     explore: string;
