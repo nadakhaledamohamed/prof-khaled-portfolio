@@ -75,8 +75,8 @@ function textPath(text: string, px: number) {
 export function watermarkSvg(width: number, height: number, text: string) {
   const px = Math.max(2, Math.round(width / 330));
   const { d, width: textWidth } = textPath(text, px);
-  const stepX = textWidth + px * 14;
-  const stepY = px * 7 + px * 34;
+  const stepX = textWidth + px * 30;
+  const stepY = px * 7 + px * 70;
   const diag = Math.hypot(width, height);
   const tiles: string[] = [];
   for (let row = -Math.ceil(diag / stepY); row <= Math.ceil(diag / stepY); row++) {
@@ -88,7 +88,7 @@ export function watermarkSvg(width: number, height: number, text: string) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
 <defs><path id="t" d="${d}"/></defs>
 <g transform="translate(${width / 2} ${height / 2}) rotate(-32)">
-<g fill="#fff" fill-opacity="0.35" transform="translate(${-px} ${-px})">${tiles.join("")}</g>
-<g fill="#111" fill-opacity="0.2">${tiles.join("")}</g>
+<g fill="#fff" fill-opacity="0.18" transform="translate(${-px} ${-px})">${tiles.join("")}</g>
+<g fill="#111" fill-opacity="0.1">${tiles.join("")}</g>
 </g></svg>`;
 }
