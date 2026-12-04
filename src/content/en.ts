@@ -514,6 +514,7 @@ export const en: Dictionary = {
     phrase: P.bannerTitleAr,
     translation: P.bannerTitleEn,
     bio: "My interests are information and knowledge science, digital transformation, and applications of artificial intelligence in libraries, education and scientific research. I focus on making Arabic content accessible, building knowledge skills, and measuring the impact of knowledge on individuals and institutions.",
+    collageAlt: "Prof. Khaled Abdelfattah Mohamed beside the covers of his books",
     archiveTitle: "The archive at a glance",
     archive: {
       books: "books",
