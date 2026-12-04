@@ -128,7 +128,7 @@ export function Legacy({ t, locale, counts, books, photo, coverAlt }: LegacyProp
         {/* The collection: nine covers and the portrait in one frame, with a short statement */}
         {books.length > 0 && (
           <motion.div {...rise(0.1)} className="mx-auto mt-10 grid max-w-5xl items-center gap-8 sm:mt-12 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
-            <div className="neu rounded-3xl p-2.5 sm:p-3">
+            <div className="p-2.5 sm:p-3">
               <div className="grid gap-1.5 sm:grid-cols-[1.3fr_1fr]">
                 <ul className="order-last grid grid-cols-3 gap-1.5 sm:order-none">
                   {books.slice(0, 9).map((book) => {
