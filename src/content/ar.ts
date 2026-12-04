@@ -506,7 +506,7 @@ export const ar: Dictionary = {
     archiveTitle: "الأرشيف في لمحة",
     archive: {
       books: "الكتب",
-      research: "البحوث والدراسات والمقالات",
+      works: "البحوث والدراسات والمقالات",
       citations: "استشهاد",
       hIndex: "مؤشر h",
     },

@@ -230,7 +230,7 @@ export interface Dictionary {
     bio: string;
     collageAlt: string;
     archiveTitle: string;
-    archive: { books: string; research: string; citations: string; hIndex: string };
+    archive: { books: string; works: string; citations: string; hIndex: string };
     explore: string;
   };
   dock: {
