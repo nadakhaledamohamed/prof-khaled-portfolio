@@ -226,6 +226,8 @@ export interface Dictionary {
     phrase: string;
     /** Translation shown under the phrase (English page) or a short gloss (Arabic page). */
     translation: string;
+    /** Short first-person statement shown beside the book collage. */
+    bio: string;
     archiveTitle: string;
     archive: { books: string; research: string; citations: string; hIndex: string };
     explore: string;
