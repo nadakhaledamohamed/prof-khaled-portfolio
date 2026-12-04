@@ -513,6 +513,7 @@ export const en: Dictionary = {
     text: "More than forty published works across books, research, articles and courses — the knowledge he builds, shares and passes on.",
     phrase: P.bannerTitleAr,
     translation: P.bannerTitleEn,
+    bio: "My interests are information and knowledge science, digital transformation, and applications of artificial intelligence in libraries, education and scientific research. I focus on making Arabic content accessible, building knowledge skills, and measuring the impact of knowledge on individuals and institutions.",
     archiveTitle: "The archive at a glance",
     archive: {
       books: "books",

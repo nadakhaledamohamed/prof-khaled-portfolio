@@ -1,14 +1,17 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { Counter } from "@/components/motion/counter";
 import type { Dictionary } from "@/content/types";
-import { pagePaths } from "@/data/site";
+import type { Book } from "@/types";
+import { isUpload, pagePaths } from "@/data/site";
 import { useSafeReducedMotion } from "@/hooks/use-safe-reduced-motion";
-import { href, type Locale } from "@/i18n/config";
-import { cn, easeOutExpo } from "@/lib/utils";
+import { fmt, href, type Locale } from "@/i18n/config";
+import { arrowNudge, cn, easeOutExpo, flipRtl } from "@/lib/utils";
 
 interface LegacyProps {
   t: Dictionary["heritage"];
@@ -16,6 +19,11 @@ interface LegacyProps {
   /** Kept for API compatibility; the editorial layout does not use artwork. */
   banner?: string;
   counts: { books: number; research: number; citations: number; hIndex: number };
+  /** Books shown as a cover collage (up to nine) beside the portrait. */
+  books: Pick<Book, "id" | "title" | "titleAr" | "cover">[];
+  photo: string;
+  /** "Cover of {title}" template for the covers' alt text. */
+  coverAlt: string;
 }
 
 const viewport = { once: true, margin: "0px 0px -20% 0px" } as const;
@@ -24,7 +32,7 @@ const viewport = { once: true, margin: "0px 0px -20% 0px" } as const;
  * The legacy statement, set as a quiet editorial signature: one line, light weight,
  * framed by hairlines and whitespace. Only the current page language is shown.
  */
-export function Legacy({ t, locale, counts }: LegacyProps) {
+export function Legacy({ t, locale, counts, books, photo, coverAlt }: LegacyProps) {
   const reduce = useSafeReducedMotion();
   const isAr = locale === "ar";
   const quote = isAr ? t.phrase : t.title || t.translation;
@@ -116,6 +124,61 @@ export function Legacy({ t, locale, counts }: LegacyProps) {
             {t.text}
           </motion.figcaption>
         </figure>
+
+        {/* The collection: nine covers and the portrait in one frame, with a short statement */}
+        {books.length > 0 && (
+          <motion.div {...rise(0.1)} className="mx-auto mt-20 grid max-w-5xl items-center gap-10 sm:mt-28 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+            <div className="neu rounded-3xl p-2.5 sm:p-3">
+              <div className="grid gap-1.5 sm:grid-cols-[1.3fr_1fr]">
+                <ul className="order-last grid grid-cols-3 gap-1.5 sm:order-none">
+                  {books.slice(0, 9).map((book) => {
+                    const title = isAr && book.titleAr ? book.titleAr : book.title;
+                    return (
+                      <li key={book.id}>
+                        <Link
+                          href={href(locale, `/${pagePaths.books}/${book.id}`)}
+                          aria-label={title}
+                          className="group relative block aspect-[2/3] overflow-hidden rounded-md bg-muted outline-none ring-primary/60 transition-transform duration-500 hover:-translate-y-0.5 focus-visible:ring-2"
+                        >
+                          {book.cover && (
+                            <Image
+                              src={book.cover}
+                              alt={fmt(coverAlt, { title })}
+                              fill
+                              sizes="(min-width: 1024px) 120px, 28vw"
+                              unoptimized={isUpload(book.cover)}
+                              className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                            />
+                          )}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-muted sm:aspect-auto">
+                  <Image
+                    src={photo}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 220px, 90vw"
+                    unoptimized={isUpload(photo)}
+                    className="object-cover object-top"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="text-start">
+              <p className={cn("text-base text-muted-foreground text-pretty sm:text-lg", isAr ? "leading-[2]" : "leading-[1.8]")}>{t.bio}</p>
+              <Link
+                href={href(locale, `/${pagePaths.books}`)}
+                className="group mt-7 inline-flex items-center gap-2 text-sm font-medium text-foreground transition-colors hover:text-primary"
+              >
+                {t.explore} <ArrowUpRight className={cn("size-4", arrowNudge, flipRtl)} aria-hidden />
+              </Link>
+            </div>
+          </motion.div>
+        )}
 
         {/* The archive in numbers: a quiet ruled index */}
         <motion.div {...rise(0.2)} className="mx-auto mt-24 max-w-5xl sm:mt-32">

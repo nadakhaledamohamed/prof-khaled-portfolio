@@ -32,6 +32,9 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
         t={t.heritage}
         locale={locale}
         banner={data.links.banner}
+        books={data.books}
+        photo={data.links.photo}
+        coverAlt={t.books.coverAlt}
         counts={{
           books: data.books.length,
           // Research papers, studies and articles together, as stated on the author's profile.
