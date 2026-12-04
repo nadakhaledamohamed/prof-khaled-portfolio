@@ -518,7 +518,7 @@ export const en: Dictionary = {
     archiveTitle: "The archive at a glance",
     archive: {
       books: "books",
-      research: "research, studies & articles",
+      works: "research, studies & articles",
       citations: "citations",
       hIndex: "h-index",
     },
