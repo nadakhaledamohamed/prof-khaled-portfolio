@@ -599,6 +599,10 @@ export const en: Dictionary = {
     readerHint: "Choose a chapter to start reading.",
     ebookBadge: "E-book",
     pdfBadge: "Full PDF",
+    protectedNote: "Protected reading copy: pages are streamed with a visitor watermark. Downloading, printing and copying are disabled.",
+    tooMany: "Too many pages were requested in a short time. Please wait a few minutes and reload.",
+    readerError: "This book could not be loaded. Please reload the page.",
+    paused: "Reading is paused while this window is not in focus.",
   },
   publicationsPage: {
     kinds: { all: "All", paper: "Research papers", study: "Studies & reports" },

@@ -75,7 +75,7 @@ const cachedContent = unstable_cache(
  * is unreachable the bundled content is served, and that fallback is not cached, so the
  * next request tries the database again.
  */
-export async function getSiteContent(): Promise<SiteContent> {
+export async function getRawSiteContent(): Promise<SiteContent> {
   try {
     // The data cache outlives deployments, so a cached value may predate keys added in this
     // release. Re-applying the current defaults keeps every new field defined.
@@ -94,6 +94,28 @@ export async function getSiteContent(): Promise<SiteContent> {
     }
     return defaultContent;
   }
+}
+
+/**
+ * Content for public pages. Book files are protected: the real PDF / e-book locations never
+ * leave the server, so pages and client components only learn *whether* a book is readable.
+ * (They are served as watermarked page images through /api/books/… instead.)
+ */
+export const PROTECTED_FILE = "protected";
+
+export async function getSiteContent(): Promise<SiteContent> {
+  const content = await getRawSiteContent();
+  return {
+    ...content,
+    data: {
+      ...content.data,
+      books: content.data.books.map((book) => ({
+        ...book,
+        pdf: book.pdf ? PROTECTED_FILE : null,
+        ebook: book.ebook ? PROTECTED_FILE : null,
+      })),
+    },
+  };
 }
 
 export async function writeSiteContent(content: SiteContent, updatedBy: string) {

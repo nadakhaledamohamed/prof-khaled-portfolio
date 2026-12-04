@@ -26,7 +26,10 @@ async function load(params: Params) {
 export async function generateMetadata({ params }: { params: Params }) {
   const { locale, t, book } = await load(params);
   const title = locale === "ar" && book.titleAr ? book.titleAr : book.title;
-  return pageMetadata(locale, `/books/${book.id}/read`, `${title} · ${t.booksPage.readOnline}`, undefined, book.cover);
+  return {
+    ...pageMetadata(locale, `/books/${book.id}/read`, `${title} · ${t.booksPage.readOnline}`, undefined, book.cover),
+    robots: { index: false, follow: false, noarchive: true },
+  };
 }
 
 export default async function ReadPage({ params }: { params: Params }) {
@@ -45,7 +48,7 @@ export default async function ReadPage({ params }: { params: Params }) {
       />
       <div className="container-page pb-24">
         <EbookReader
-          src={book.ebook!}
+          bookId={book.id}
           labels={{
             contents: t.booksPage.contents,
             page: t.booksPage.page,
@@ -54,6 +57,10 @@ export default async function ReadPage({ params }: { params: Params }) {
             search: t.ui.searchPlaceholder,
             noResults: t.ui.noResults,
             loading: t.common.loading,
+            protectedNote: t.booksPage.protectedNote,
+            tooMany: t.booksPage.tooMany,
+            readerError: t.booksPage.readerError,
+            paused: t.booksPage.paused,
           }}
         />
       </div>

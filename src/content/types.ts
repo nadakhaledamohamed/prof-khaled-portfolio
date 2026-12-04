@@ -302,6 +302,10 @@ export interface Dictionary {
     readerHint: string;
     ebookBadge: string;
     pdfBadge: string;
+    protectedNote: string;
+    tooMany: string;
+    readerError: string;
+    paused: string;
   };
   publicationsPage: {
     kinds: { all: string; paper: string; study: string };

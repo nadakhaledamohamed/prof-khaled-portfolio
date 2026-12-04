@@ -75,7 +75,7 @@ with `npm run import:requests`.
 | `/` | Home: profile, impact, career, research areas, books, publications, articles, talks, videos, library, awards, gallery, contact |
 | `/cv` | Full CV with a section index |
 | `/publications`, `/publications/[id]` | Research & studies with filters and search |
-| `/books`, `/books/[id]`, `/books/[id]/read` | Books, full-PDF reader with contents, full-text e-book reader |
+| `/books`, `/books/[id]`, `/books/[id]/read` | Books, protected full-PDF reader with contents, protected full-text e-book reader (see [docs/BOOK-PROTECTION.md](docs/BOOK-PROTECTION.md)) |
 | `/articles`, `/articles/[id]` | Articles with full text and figures |
 | `/talks` | Courses and talks with their slide decks |
 | `/videos` | Videos (YouTube plays on the page) |
