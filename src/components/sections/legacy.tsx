@@ -15,7 +15,7 @@ interface LegacyProps {
   locale: Locale;
   /** Kept for API compatibility; the editorial layout does not use artwork. */
   banner?: string;
-  counts: { works: number; books: number; research: number; articles: number; talks: number; years: number };
+  counts: { books: number; research: number; citations: number; hIndex: number };
 }
 
 const viewport = { once: true, margin: "0px 0px -20% 0px" } as const;
@@ -30,12 +30,10 @@ export function Legacy({ t, locale, counts }: LegacyProps) {
   const quote = isAr ? t.phrase : t.title || t.translation;
 
   const stats: { key: keyof LegacyProps["counts"]; to?: string; suffix?: string }[] = [
-    { key: "works", suffix: "+" },
     { key: "books", to: `/${pagePaths.books}` },
     { key: "research", to: `/${pagePaths.publications}` },
-    { key: "articles", to: `/${pagePaths.articles}` },
-    { key: "talks", to: `/${pagePaths.talks}` },
-    { key: "years", to: `/${pagePaths.cv}`, suffix: "+" },
+    { key: "citations" },
+    { key: "hIndex" },
   ];
 
   const rise = (delay: number) => ({
@@ -124,7 +122,7 @@ export function Legacy({ t, locale, counts }: LegacyProps) {
           <p className={cn("mb-8 text-center text-muted-foreground", isAr ? "text-sm" : "font-mono text-[11px] uppercase tracking-[0.3em]")}>
             {t.archiveTitle}
           </p>
-          <ul className="grid grid-cols-2 border-t border-border sm:grid-cols-3 lg:grid-cols-6">
+          <ul className="grid grid-cols-2 border-t border-border sm:grid-cols-4 lg:grid-cols-4">
             {stats.map(({ key, to, suffix }) => {
               const body = (
                 <>
