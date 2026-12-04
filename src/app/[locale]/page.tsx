@@ -33,12 +33,11 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
         locale={locale}
         banner={data.links.banner}
         counts={{
-          works: 40,
           books: data.books.length,
-          research: data.publications.length,
-          articles: data.articles.length,
-          talks: data.talks.length,
-          years: new Date().getFullYear() - 1995,
+          // Research papers, studies and articles together, as stated on the author's profile.
+          research: 36,
+          citations: data.metrics.find((m) => m.id === "citations")?.value ?? 100,
+          hIndex: data.metrics.find((m) => m.id === "h-index")?.value ?? 7,
         }}
       />
       <Marquee t={t.marquee} />

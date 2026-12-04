@@ -227,7 +227,7 @@ export interface Dictionary {
     /** Translation shown under the phrase (English page) or a short gloss (Arabic page). */
     translation: string;
     archiveTitle: string;
-    archive: { works: string; books: string; research: string; articles: string; talks: string; years: string };
+    archive: { books: string; research: string; citations: string; hIndex: string };
     explore: string;
   };
   dock: {
