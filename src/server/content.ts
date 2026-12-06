@@ -127,7 +127,7 @@ export async function writeSiteContent(content: SiteContent, updatedBy: string) 
       SET json = EXCLUDED.json, updated_at = now(), updated_by = EXCLUDED.updated_by
   `;
 
-  // Refresh the public pages right away.
+  // Refresh every public page right away (home, books, publications, articles, ...), not just the home page.
   revalidateTag(CONTENT_TAG);
-  revalidatePath("/[locale]", "page");
+  revalidatePath("/", "layout");
 }
