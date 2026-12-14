@@ -29,7 +29,7 @@ type Status = "loading" | "ready" | "busy" | "error";
 const MAX_PARALLEL = 3;
 
 /** Opens a reading session and returns the page count. Throws "busy" when rate limited. */
-async function openSession(bookId: string): Promise<{ pages: number; ratio: number }> {
+async function openSession(bookId: string): Promise<{ pages: number; ratio: number; toc?: string }> {
   const res = await fetch(`/api/books/${encodeURIComponent(bookId)}/open`, {
     method: "POST",
     headers: READER_HEADERS,
@@ -38,7 +38,7 @@ async function openSession(bookId: string): Promise<{ pages: number; ratio: numb
   });
   if (res.status === 429) throw new Error("busy");
   if (!res.ok) throw new Error("error");
-  return (await res.json()) as { pages: number; ratio: number };
+  return (await res.json()) as { pages: number; ratio: number; toc?: string };
 }
 
 /**
@@ -50,7 +50,7 @@ async function openSession(bookId: string): Promise<{ pages: number; ratio: numb
 export function PdfReader({
   bookId,
   toc,
-  offset,
+  offset: typedOffset,
   title,
   labels,
   tocLang,
@@ -63,7 +63,11 @@ export function PdfReader({
   tocLang?: "ar" | "en";
   labels: { contents: string; page: string; loading: string; retry: string; protectedNote: string; tooMany: string; readerError: string; paused: string };
 }) {
-  const entries = React.useMemo(() => parseToc(toc), [toc]);
+  // A table of contents typed in the admin wins; otherwise use the PDF's own bookmarks (PDF page numbers, so no offset).
+  const [outline, setOutline] = React.useState("");
+  const typed = toc.trim().length > 0;
+  const entries = React.useMemo(() => parseToc(typed ? toc : outline), [typed, toc, outline]);
+  const offset = typed ? typedOffset : 0;
   const [page, setPage] = React.useState(1);
   const [showToc, setShowToc] = React.useState(false);
   const [status, setStatus] = React.useState<Status>("loading");
@@ -84,6 +88,7 @@ export function PdfReader({
       .then((info) => {
         if (cancelled) return;
         setPages(info.pages);
+        setOutline(info.toc ?? "");
         if (info.ratio > 0.3 && info.ratio < 4) setRatio(info.ratio);
         setStatus("ready");
       })

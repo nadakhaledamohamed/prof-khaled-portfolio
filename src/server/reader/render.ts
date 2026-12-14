@@ -46,6 +46,37 @@ export async function pageInfo(ref: string) {
   }
 }
 
+/**
+ * The PDF's own bookmarks as "Title | page" lines ("-" per nesting level), with PDF page numbers.
+ * Empty when the file has no bookmarks. Used when no table of contents was typed in the admin.
+ */
+export async function outlineToc(ref: string): Promise<string> {
+  const { doc, pages } = await open(ref);
+  const lines: string[] = [];
+  const walk = (items: ReturnType<mupdf.Document["loadOutline"]> | undefined, depth: number) => {
+    for (const item of items ?? []) {
+      if (lines.length >= 400) return;
+      const title = (item.title ?? "").replace(/[|\r\n]+/g, " ").trim();
+      let page = item.page ?? -1;
+      if (page < 0 && item.uri) {
+        try {
+          page = doc.resolveLink(item.uri);
+        } catch {
+          page = -1;
+        }
+      }
+      if (title && page >= 0 && page < pages) lines.push(`${"-".repeat(Math.min(depth, 2))}${depth ? " " : ""}${title.slice(0, 160)} | ${page + 1}`);
+      walk(item.down, depth + 1);
+    }
+  };
+  try {
+    walk(doc.loadOutline(), 0);
+  } catch {
+    return "";
+  }
+  return lines.join("\n");
+}
+
 /** Renders one page to a JPEG with the visitor's watermark baked into the pixels. */
 export async function renderPage(ref: string, pageNumber: number, label: string): Promise<Buffer | null> {
   const { doc, pages } = await open(ref);
